@@ -12,6 +12,8 @@ import android.text.TextPaint
 import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,6 +53,8 @@ import io.github.u1010628593.tokenmonitor.core.Format
 import io.github.u1010628593.tokenmonitor.core.StatsSnapshot
 import io.github.u1010628593.tokenmonitor.core.UNATTRIBUTED_ID
 import io.github.u1010628593.tokenmonitor.data.SnapshotFile
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -72,7 +76,12 @@ enum class WidgetShape {
 }
 
 object WidgetUpdater {
-    suspend fun update(context: Context) {
+    // updateAll can reuse an active Glance session without calling provideGlance again.
+    private val published = MutableStateFlow<StatsSnapshot?>(null)
+    val snapshots = published.asStateFlow()
+
+    suspend fun update(context: Context, snapshot: StatsSnapshot) {
+        published.value = snapshot
         listOf(Widget1x2(), Widget2x1(), Widget2x2(), Widget4x2()).forEach { it.updateAll(context) }
     }
 }
@@ -92,11 +101,12 @@ internal open class UsageGlance(private val shape: WidgetShape) : GlanceAppWidge
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = SnapshotFile.read(context)
-        val root = RemoteViews(context.packageName, R.layout.widget_root)
+        val saved = SnapshotFile.read(context)
         provideContent {
+            val latest by WidgetUpdater.snapshots.collectAsState()
+            val root = RemoteViews(context.packageName, R.layout.widget_root)
             AndroidRemoteViews(root, R.id.widget_content) {
-                UsageContent(snapshot, shape)
+                UsageContent(latest ?: saved, shape)
             }
         }
     }

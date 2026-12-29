@@ -351,7 +351,7 @@ class HubRepository(
             }
             val widgetsDue = publishedStamp != stamp && (publishedStamp == null || !foreground || force)
             if (widgetsDue) {
-                WidgetUpdater.update(appContext)
+                WidgetUpdater.update(appContext, snapshot)
                 publishedStamp = stamp
             }
             val showIsland = _islandEnabled.value && failureCount < 2
