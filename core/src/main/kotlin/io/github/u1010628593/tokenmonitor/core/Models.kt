@@ -143,6 +143,8 @@ fun StatsSnapshot.meteredWindows(): List<MeteredWindow> {
 }
 
 enum class HubFailure {
+    Tls,
+    Redirect,
     Unreachable,
     Unauthorized,
     SecretRequired,

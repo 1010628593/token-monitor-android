@@ -31,6 +31,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
+import javax.net.ssl.SSLException
+
+private fun IOException.failure() = if (this is SSLException) HubFailure.Tls else HubFailure.Unreachable
 
 sealed class ConnectResult {
     data object Connected : ConnectResult()
@@ -124,16 +127,12 @@ class HubRepository(
             ?: return ConnectResult.MissingSecret
         if (effective.any { it.code !in 32..126 }) return ConnectResult.Rejected(HubFailure.Unauthorized)
         val next = HubConnection(url, effective)
-        val health = try {
-            client.get("$url/api/health", null)
-        } catch (_: IOException) {
-            return ConnectResult.Rejected(HubFailure.Unreachable)
-        }
-        classifyHealth(health.status, health.body)?.let { return ConnectResult.Rejected(it) }
         val stats = try {
+            val health = client.get("$url/api/health", null)
+            classifyHealth(health.status, health.body)?.let { return ConnectResult.Rejected(it) }
             client.get("$url/api/stats", effective)
-        } catch (_: IOException) {
-            return ConnectResult.Rejected(HubFailure.Unreachable)
+        } catch (error: IOException) {
+            return ConnectResult.Rejected(error.failure())
         }
         val outcome = classifyStatsResponse(stats.status, stats.body)
         if (outcome is HubOutcome.Failure) return ConnectResult.Rejected(outcome.failure)
@@ -178,9 +177,10 @@ class HubRepository(
         try {
             val raw = try {
                 client.get("${config.url}/api/stats", config.secret)
-            } catch (_: IOException) {
-                apply(config, HubOutcome.Failure(HubFailure.Unreachable))
-                return HubFailure.Unreachable
+            } catch (error: IOException) {
+                val failure = error.failure()
+                apply(config, HubOutcome.Failure(failure))
+                return failure
             }
             val outcome = classifyStatsResponse(raw.status, raw.body)
             apply(config, outcome, forceHistory = true)

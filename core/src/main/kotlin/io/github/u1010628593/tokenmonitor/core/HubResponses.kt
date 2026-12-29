@@ -23,11 +23,13 @@ fun classifyHealth(status: Int, body: String): HubFailure? {
         if (health["secretRequired"].asBooleanOrNull() == false) return HubFailure.SecretRequired
         return null
     }
+    if (status in 300..399) return HubFailure.Redirect
     if (status == 503 && errorCode(body) == "hub_stopping") return HubFailure.HubStopping
     return HubFailure.Unreachable
 }
 
 fun classifyStatsResponse(status: Int, body: String): HubOutcome {
+    if (status in 300..399) return HubOutcome.Failure(HubFailure.Redirect)
     if (status == 401) return HubOutcome.Failure(HubFailure.Unauthorized)
     if (status == 503) {
         return when (errorCode(body)) {

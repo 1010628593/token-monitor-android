@@ -41,7 +41,8 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
+import androidx.compose.ui.graphics.Color
+import androidx.glance.color.ColorProvider
 import io.github.u1010628593.tokenmonitor.MainActivity
 import io.github.u1010628593.tokenmonitor.R
 import io.github.u1010628593.tokenmonitor.core.ClientUsage
@@ -58,10 +59,10 @@ import kotlin.math.roundToInt
 
 private const val MIUI_APPWIDGET_UPDATE = "miui.appwidget.action.APPWIDGET_UPDATE"
 
-private val TitleColor = ColorProvider(R.color.widget_secondary)
-private val PrimaryColor = ColorProvider(R.color.widget_primary)
-private val AccentColor = ColorProvider(R.color.widget_accent)
-private val WarnColor = ColorProvider(R.color.widget_warn)
+private val TitleColor = ColorProvider(day = Color(0x66000000), night = Color(0x66FFFFFF))
+private val PrimaryColor = ColorProvider(day = Color(0xFF000000), night = Color(0xFFFFFFFF))
+private val AccentColor = ColorProvider(day = Color(0xFF15803D), night = Color(0xFF22C55E))
+private val WarnColor = ColorProvider(day = Color(0xFFB45309), night = Color(0xFFFBBF24))
 
 enum class WidgetShape {
     Narrow,

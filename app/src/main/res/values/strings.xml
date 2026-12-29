@@ -70,6 +70,8 @@
     <string name="empty_clients">No tool usage in this period</string>
     <string name="empty_limits">No account limits yet</string>
     <string name="empty_devices">No devices yet</string>
+    <string name="failure_tls">Secure connection failed. Check the Hub address and certificate.</string>
+    <string name="failure_redirect">This Hub redirects requests. Enter its final HTTPS address.</string>
     <string name="failure_unreachable">Can\'t reach the hub</string>
     <string name="failure_unauthorized">The shared secret was rejected</string>
     <string name="failure_secret_required">This hub has no shared secret configured</string>

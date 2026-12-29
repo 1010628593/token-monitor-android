@@ -367,7 +367,7 @@ private fun BoxScope.GlassRefreshIndicator(state: PullToRefreshState, refreshing
         }
     }
     val arc = LocalGraphiteExtraColors.current.chartPrimary
-        SoftGlass(
+    SoftGlass(
         Modifier
             .align(Alignment.TopCenter)
             .offset(y = top + 8.dp + 28.dp * travel)
@@ -581,7 +581,7 @@ private fun SettingsScreen(
                             { secret = it },
                             stringResource(R.string.hub_secret),
                             secret = true,
-                            placeholder = stringResource(if (normalizeHubUrl(draftUrl) == url) R.string.secret_keep else R.string.missing_secret)
+                            placeholder = if (normalizeHubUrl(draftUrl) == url) stringResource(R.string.secret_keep) else null
                         )
                         if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
                         CapsuleButton(stringResource(R.string.save), enabled = !busy) { onSave(draftUrl, secret) }
@@ -1659,6 +1659,8 @@ private fun FailureText(failure: HubFailure?) {
 @Composable
 private fun failureMessage(failure: HubFailure?): String? = when (failure) {
     null -> null
+    HubFailure.Tls -> stringResource(R.string.failure_tls)
+    HubFailure.Redirect -> stringResource(R.string.failure_redirect)
     HubFailure.Unreachable -> stringResource(R.string.failure_unreachable)
     HubFailure.Unauthorized -> stringResource(R.string.failure_unauthorized)
     HubFailure.SecretRequired -> stringResource(R.string.failure_secret_required)

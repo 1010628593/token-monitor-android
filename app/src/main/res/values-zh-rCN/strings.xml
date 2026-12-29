@@ -70,6 +70,8 @@
     <string name="empty_clients">这个时段还没有工具用量</string>
     <string name="empty_limits">还没有账号额度</string>
     <string name="empty_devices">还没有设备</string>
+    <string name="failure_tls">无法建立安全连接，请检查 Hub 地址和证书。</string>
+    <string name="failure_redirect">此地址会跳转，请直接填写最终的 HTTPS 地址。</string>
     <string name="failure_unreachable">连不上 Hub</string>
     <string name="failure_unauthorized">共享密钥被拒绝</string>
     <string name="failure_secret_required">这个 Hub 还没有配置共享密钥</string>

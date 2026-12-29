@@ -3,4 +3,5 @@
     android:id="@+id/widget_chart"
     android:layout_width="match_parent"
     android:layout_height="28dp"
+    android:contentDescription="@string/week_trend"
     android:scaleType="fitXY" />
